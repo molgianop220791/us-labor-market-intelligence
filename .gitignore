@@ -1,0 +1,17 @@
+# Course material is not published
+US_Labor_Statistics.xlsx
+MavenToys_Monthly_Sales.xlsx
+*.docx
+*.pdf
+Catatan_Belajar_*.md
+
+# Secrets and local config
+.env
+*.local.*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/

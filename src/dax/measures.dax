@@ -1,0 +1,56 @@
+Total Employees :=
+SUM ( FactLabor[Employees] )
+
+Total Establishments :=
+SUM ( FactLabor[Establishments] )
+
+Total Wages :=
+SUM ( FactLabor[TotalWages] )
+
+Avg Wage :=
+DIVIDE ( [Total Wages]; [Total Employees] )
+
+Avg Wage Simple :=
+AVERAGE ( FactLabor[AvgWage] )
+
+Avg Employer Size :=
+DIVIDE ( [Total Employees]; [Total Establishments] )
+
+Employees PY :=
+VAR y = MAX ( DimYear[Year] ) RETURN CALCULATE ( [Total Employees]; ALL ( DimYear ); DimYear[Year] = y - 1 )
+
+Employees YoY % :=
+IF ( HASONEVALUE ( DimYear[Year] ) && NOT ISBLANK ( [Employees PY] ); DIVIDE ( [Total Employees] - [Employees PY]; [Employees PY] ) )
+
+Employees 2019 :=
+CALCULATE ( [Total Employees]; ALL ( DimYear ); DimYear[Year] = 2019 )
+
+Jobs Index 2019=100 :=
+IF ( HASONEVALUE ( DimYear[Year] ); 100 * DIVIDE ( [Total Employees]; [Employees 2019] ) )
+
+Share of Jobs :=
+DIVIDE ( [Total Employees]; CALCULATE ( [Total Employees]; ALL ( DimIndustry ) ) )
+
+Location Quotient :=
+VAR LocalShare = [Share of Jobs] VAR NationalShare = CALCULATE ( [Share of Jobs]; ALL ( DimState ) ) RETURN DIVIDE ( LocalShare; NationalShare )
+
+Real Total Wages :=
+SUMX ( DimYear; [Total Wages] * CALCULATE ( MAX ( DimYear[Deflator] ) ) )
+
+Real Avg Wage :=
+DIVIDE ( [Real Total Wages]; [Total Employees] )
+
+Total Wages AUD :=
+SUMX ( DimYear; [Total Wages] * CALCULATE ( MAX ( DimYear[AUDperUSD] ) ) )
+
+Total Population :=
+SUM ( FactStateYear[Population] )
+
+Jobs per 1000 Residents :=
+DIVIDE ( [Total Employees]; [Total Population] ) * 1000
+
+Price Level (RPP) :=
+AVERAGE ( FactStateYear[RPP] )
+
+Purchasing Power Wage :=
+IF ( HASONEVALUE ( DimState[State] ) && HASONEVALUE ( DimYear[Year] ); DIVIDE ( [Avg Wage]; [Price Level (RPP)] ) * 100 )
